@@ -1,0 +1,68 @@
+'#ffd27a',big?26:12,big?9:6);snd(big?'big':'hit');G.hs=big?7:3;
+if(t.hp<=0&&G.rs=='fight'&&G.mode!='train'){t.hp=0;t.st='ko';t.kt=0;t.vx=a.f*10;G.rs='ko';G.rt=0;G.win=a.side;G.msg='K.O.';snd('ko');G.slow=45}}
+function tryHit(f,o,at){
+const x1=f.x,x2=f.x+f.f*at.r,lo=Math.min(x1,x2),hi=Math.max(x1,x2),oh=o.pad.d&&(o.st=='crouch'||o.st=='block')?80:150;
+if(hi<o.x-24||lo>o.x+24||f.y+at.y[1]<o.y-oh||f.y+at.y[0]>o.y||o.inv>0||o.st=='ko')return;
+f.hit=1;hurt(o,f,at.dmg,at.kb,at.hs,at.h||'m',at.big)}
+function upd(f,o){
+const g=G,P=g.rs=='fight'?f.pad:Z,pr=k=>P[k]&&!f.pp[k];
+f.an++;f.fl--;f.cd--;f.cc--;f.inv--;f.cht--;f.fw++;if(f.cht<=0)f.seq='';
+f.x+=f.vx;f.vx*=f.y<GY?.98:.8;
+if(f.y<GY||f.vy){f.y+=f.vy;f.vy+=.85;if(f.y>=GY){f.y=GY;f.vy=0;if(f.st=='jump')f.st='idle'}}
+f.x=Math.max(35,Math.min(W-35,f.x));
+if(f.st=='ko'){f.kt++;f.pp=Object.assign({},P);return}
+const air=f.y<GY,spd=2.2+f.c[3][2]*.28,dx=(P.r?1:0)-(P.l?1:0);
+if(FREE.includes(f.st)&&!air)f.f=o.x>=f.x?1:-1;
+let at=A[f.st];
+if(f.st=='hit'){if(--f.t<=0)f.st='idle'}
+else if(f.st=='dodge'){if(--f.t<=0)f.st='idle'}
+else if(f.st=='jump'){f.x+=dx*spd*.8}
+else if(at){f.t--;const e=at.d-f.t;
+if(at.mv&&e>2&&e<at.a[1])f.vx=f.f*at.mv*(.6+f.c[3][2]*.06);
+if(f.st=='combo'&&e==8)f.vx=f.f*8;
+if(!f.hit&&e>=at.a[0]&&e<=at.a[1]&&at.y)tryHit(f,o,at);
+if(f.st=='special'&&e==10){g.pr.push({x:f.x+f.f*50,y:f.y-95,vx:f.f*(8+f.c[3][3]*.3),o:f,dmg:A.special.dmg*(.8+f.c[3][3]*.05),l:120});snd('sp');burst(f.x+f.f*50,f.y-95,f.c[2],14,5);ftxt(f.c[4],f.x,f.y-170,f.c[2])}
+if(f.st=='ult'&&e==38){snd('big');g.bm={x:f.x,f:f.f,t:26,c:f.c[2]};const d=(o.x-f.x)*f.f;if(d>0&&d<460&&o.inv<=0)hurt(o,f,A.ult.dmg*(.8+f.c[3][3]*.04),22,40,'u',1)}
+if(f.t<=0)f.st='idle'}
+const st=f.st;let can=FREE.includes(st)&&!air;
+if(at&&(st=='punch'||st=='kick')&&f.t<=at.d-at.a[1])can=true;
+if(can){
+const fwd=f.f>0?P.r:P.l,back=f.f>0?P.l:P.r;
+if(f.f>0?pr('r'):pr('l')){if(f.fw<14)f.dash=18;f.fw=0}
+if(pr('i')&&f.m>=100){f.m=0;start(f,'ult')}
+else if(pr('s')&&f.cd<=0)start(f,'special');
+else if(pr('b')&&back){f.st='dodge';f.t=14;f.inv=14;f.vx=-f.f*9;f.cur=null}
+else if(pr('p')||pr('k')){const k=pr('p')?'p':'k';
+if(k=='p'&&P.d&&fwd&&f.cd<=0)start(f,'special');
+else if(k=='p'&&P.d)start(f,'low');
+else if(k=='p'&&f.dash>0){start(f,'dash');f.dash=0}
+else{f.seq=(f.cht>0?f.seq:'')+k;f.cht=36;start(f,f.seq.endsWith('ppk')&&f.cc<=0?'combo':k=='p'?'punch':'kick');if(f.st=='combo')f.seq=''}
+snd('swing')}
+else if(P.b)f.st='block';
+else if(P.d)f.st='crouch';
+else if(P.u){f.vy=-15.5;f.st='jump';f.vx=dx*3}
+else if(dx){f.x+=dx*spd+(f.dash>0&&dx==f.f?f.f*spd*1.2:0);f.st='walk'}
+else f.st='idle'}
+f.dash--;f.pp=Object.assign({},P)}
+function aiStep(f,o){
+const a=f.ai,P=f.pad;P.p=P.k=P.s=P.i=0;if(G.rs!='fight')return;if(--a.t>0)return;
+a.t=Math.max(4,12-a.lvl*8+Math.random()*8|0);
+const d=Math.abs(o.x-f.x),tw=o.x>f.x,r=Math.random(),L=a.lvl;P.l=P.r=P.d=P.b=P.u=0;
+const tow=()=>{tw?P.r=1:P.l=1},aw=()=>{tw?P.l=1:P.r=1};
+if(a.q.length&&d<110){P[a.q.shift()]=1;a.t=10;return}a.q=[];
+if(A[o.st]&&o.st!='special'&&o.st!='ult'&&d<130&&r<.55*L+.1){P.b=1;if(r<.2)P.d=1;return}
+if(f.m>=100&&d<400&&r<.7){P.i=1;return}
+if(d>260){if(r<.5*L&&f.cd<=0)P.s=1;else tow();return}
+if(d>110){if(r<.15&&f.cd<=0)P.s=1;else if(r<.3)P.u=1;else tow();return}
+if(r<.25)P.p=1;else if(r<.4)P.k=1;else if(r<.5){P.d=1;P.p=1}else if(r<.5+.2*L){a.q=['p','k'];P.p=1;a.t=10}else if(r<.8)aw();else P.b=1}
+function setupRound(){const[a,b]=G.f;for(const[f,px,d]of[[a,220,1],[b,740,-1]])Object.assign(f,{x:px,y:GY,vx:0,vy:0,st:'idle',cur:null,f:d,fl:0,inv:0,dash:0,seq:'',cd:0,cc:0,m:0,t:0});if(!G.keep)a.hp=100;b.hp=100;G.pr=[];G.bm=null;G.rs='intro';G.rt=0;G.tm=99;G.win=-1}
+function nextOpp(){const g=G;g.stage++;g.rd=[0,0];g.round=1;let i;if(g.mode=='arcade'){i=g.order[g.stage];g.ar=(sel.ar+g.stage)%5}else{do i=Math.random()*8|0;while(i==g.f[0].i);g.f[0].hp=Math.min(100,g.f[0].hp+30)}
+g.f[1]=mk(i,1,Math.min(1.4,g.mode=='arcade'?.5+.1*g.stage:.55+.07*g.stage));setupRound()}
+function startGame(mode){
+G={mode,f:[],pr:[],pt:[],tx:[],rd:[0,0],round:1,need:mode=='survival'?1:2,stage:0,sh:0,slow:0,hs:0,acc:0,cin:0,rs:'intro',rt:0,tm:99,win:-1,pz:0,keep:mode=='survival',ar:sel.ar,order:[]};
+let o=sel.p2,lvl=0;
+if(mode=='arcade'){const l=[0,1,2,3,4,5,6,7].filter(i=>i!=sel.p1).sort(()=>Math.random()-.5);G.order=l;o=l[0];lvl=.5}
+if(mode=='survival'){do o=Math.random()*8|0;while(o==sel.p1);lvl=.55}
+G.f=[mk(sel.p1,0,0),mk(o,1,lvl)];setupRound();scr='game';hide();initA()}
+function step(){
+const g=G;if(g.hs>0){g.hs--;return}if(g.slow>0)g.slow--;if(g.cin>0)g.cin--;

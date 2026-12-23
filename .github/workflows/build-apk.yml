@@ -23,6 +23,17 @@ jobs:
           test -s app/src/main/assets/index.html
           grep -q "</html>" app/src/main/assets/index.html
 
+      - name: Validate game JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path('app/src/main/assets/index.html').read_text()
+          start = html.index('<script>') + len('<script>')
+          end = html.index('</script>', start)
+          Path('/tmp/2d-war.js').write_text(html[start:end])
+          PY
+          node --check /tmp/2d-war.js
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:

@@ -47,4 +47,3 @@ bg(((T/600)|0)%5,T);demo.forEach(f=>{f.an++;f.st='idle';drawF(f)});x.restore()}
 const ui=$('ui');
 function show(h){ui.className='';ui.innerHTML=h;scr='ui';$('pad').style.display='none'}
 function hide(){ui.className='h';$('pad').style.display=opt.touch?'flex':'none'}
-const bar=(l,v)=>`<div class=st><b>${l}</b><span><i style="width:${v*10}%"></i></span></div>`;

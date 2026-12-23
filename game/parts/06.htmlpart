@@ -1,0 +1,29 @@
+ style="width:${v*10}%"></i></span></div>`;
+const menu=()=>show(`<h1>2D WAR</h1><p>Arena tanpa ampun. Satu pemenang.</p><button data-a=play>PLAY</button><button data-a=chars>CHARACTER SELECT</button><button data-a=set>SETTINGS</button><button data-a=how>HOW TO PLAY</button>`);
+function selScr(){
+const cards=R.map((r,i)=>`<div class="card${(sel.browse?sel.foc==i:sel.p1==i)?' a':''}${!sel.browse&&sel.mode=='versus'&&sel.p2==i?' b':''}" data-a=pick data-v=${i}><i style="background:${r[2]}"></i>${r[0]}<small>${r[1]}</small></div>`).join('');
+const c=R[sel.foc],s=c[3];
+show(`<h2>${sel.browse?'DAFTAR PETARUNG':sel.mode=='versus'?(sel.step?'PLAYER 2 · pilih petarung':'PLAYER 1 · pilih petarung'):'PILIH PETARUNGMU'}</h2><div class=row style="max-width:36em">${cards}</div>
+<div class=row style="align-items:center"><div><b style="font-size:1.3em">${c[0]}</b><p>${c[6]}</p></div>${bar('ATK',s[0])}${bar('DEF',s[1])}${bar('SPD',s[2])}${bar('SPC',s[3])}</div>
+<p>Basic: Punch / Kick · Combo: P+P+K · Special: ${c[4]} · Ultimate: ${c[5]}</p>
+${sel.browse?'':`<div class=row style="align-items:center"><button data-a=arena data-v=-1 style="min-width:0;font-size:1.2em">◀</button><span style="font-size:1.3em;min-width:11em">${AR[sel.ar]}</span><button data-a=arena data-v=1 style="min-width:0;font-size:1.2em">▶</button></div>`}
+<div class=row>${sel.browse?'':'<button data-a=go>START</button>'}<button data-a=${sel.browse?'menu':'play'}>KEMBALI</button></div>`)}
+const ACT={
+menu,
+play:()=>show(`<h2>PILIH MODE</h2><div class=row style="flex-direction:column;align-items:center"><button data-a=mode data-v=arcade>ARCADE</button><button data-a=mode data-v=versus>VERSUS</button><button data-a=mode data-v=train>TRAINING</button><button data-a=mode data-v=survival>SURVIVAL</button></div><p>Arcade: 7 lawan AI · Versus: 2 pemain 1 perangkat · Training: latih combo · Survival: HP terbawa, lawan sebanyak mungkin</p><button data-a=menu>KEMBALI</button>`),
+mode:v=>{sel.mode=v;sel.browse=0;sel.step=0;sel.foc=sel.p1;selScr()},
+chars:()=>{sel.browse=1;selScr()},
+pick:v=>{v=+v;sel.foc=v;if(!sel.browse){if(sel.mode=='versus'){sel.step?sel.p2=v:sel.p1=v;sel.step^=1}else sel.p1=v}selScr()},
+arena:v=>{sel.ar=(sel.ar+ +v+5)%5;selScr()},
+go:()=>startGame(sel.mode),again:()=>startGame(G.mode),
+set:()=>show(`<h2>SETTINGS</h2><button data-a=mus>MUSIK: ${opt.mus?'ON':'OFF'}</button><button data-a=sfx>EFEK SUARA: ${opt.sfx?'ON':'OFF'}</button><button data-a=touch>KONTROL SENTUH: ${opt.touch?'ON':'OFF'}</button><button data-a=menu>KEMBALI</button>`),
+mus:()=>{opt.mus^=1;ACT.set()},sfx:()=>{opt.sfx^=1;ACT.set()},touch:()=>{opt.touch^=1;ACT.set()},
+how:()=>show(`<h2>HOW TO PLAY</h2><p><b>Player 1:</b> A/D gerak · W lompat · S jongkok · J punch · K kick · L block · U special · I ultimate</p><p><b>Player 2:</b> Panah gerak/lompat/jongkok · Numpad 1-5 (atau tombol angka 1-5): punch, kick, block, special, ultimate</p><p><b>Combo:</b> P,P,K = Combo · Bawah+P = Low attack · Maju,Maju+P = Dash attack · Bawah+Maju+P = Special · Block+arah belakang = Dodge · Ultimate butuh meter penuh (diisi saat bertarung) · Esc = pause · Layar sentuh: tombol di bawah layar</p><button data-a=menu>KEMBALI</button>`)};
+ui.onclick=e=>{const b=e.target.closest('[data-a]');if(b){initA();snd('ui');ACT[b.dataset.a](b.dataset.v)}};
+function rs(){$('wrap').style.fontSize=$('wrap').clientWidth/960*16+'px'}addEventListener('resize',rs);rs();
+let last=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt*60;
+if(scr=='game'&&G&&!G.pz){G.acc+=dt*(G.slow>0?.35:1);while(G.acc>=1/60){G.acc-=1/60;step()}}
+draw();requestAnimationFrame(loop)}
+menu();requestAnimationFrame(loop);
+</script></body></html>

@@ -1,4 +1,4 @@
-or(let i=0;i<60;i++){const rx=(i*53+t*2)%W,ry=(i*91+t*14)%H;x.moveTo(rx,ry);x.lineTo(rx-3,ry+14)}x.stroke()}
+for(let i=0;i<60;i++){const rx=(i*53+t*2)%W,ry=(i*91+t*14)%H;x.moveTo(rx,ry);x.lineTo(rx-3,ry+14)}x.stroke()}
 x.fillStyle=['#2a1210','#1a1a1c','#2a2523','#b8864a','#120a2a'][a];x.fillRect(0,GY,W,H-GY);
 x.fillStyle=['#d7263d','#aaa','#c0602a','#f2d28a','#0ff'][a];x.fillRect(0,GY,W,3);
 const v=x.createRadialGradient(W/2,H/2,200,W/2,H/2,620);v.addColorStop(0,'#0000');v.addColorStop(1,'#000c');x.fillStyle=v;x.fillRect(0,0,W,H)}

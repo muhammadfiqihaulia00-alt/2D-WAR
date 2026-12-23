@@ -1,3 +1,4 @@
+const bar=(l,v)=>`<div class=st><b>${l}</b><span><i style="width:${v*10}%"></i></span></div>`;
 const menu=()=>show(`<h1>2D WAR</h1><p>Arena tanpa ampun. Satu pemenang.</p><button data-a=play>PLAY</button><button data-a=chars>CHARACTER SELECT</button><button data-a=set>SETTINGS</button><button data-a=how>HOW TO PLAY</button>`);
 function selScr(){
 const cards=R.map((r,i)=>`<div class="card${(sel.browse?sel.foc==i:sel.p1==i)?' a':''}${!sel.browse&&sel.mode=='versus'&&sel.p2==i?' b':''}" data-a=pick data-v=${i}><i style="background:${r[2]}"></i>${r[0]}<small>${r[1]}</small></div>`).join('');
